@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SeqViz variants</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-weight: 600; font-size: 14px; }
+  textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; }
+  .row { display: flex; gap: 16px; align-items: center; margin: 12px 0; font-size: 14px; }
+  #error { color: #c00; font-family: monospace; }
+  #selection { font-family: monospace; }
+  #root { height: 520px; border: 1px solid #ddd; }
+</style>
+<h2>SeqViz variants (branch feat/variants)</h2>
+<div class="controls">
+  <label>Sequence <textarea id="seq" rows="6">ATGGTAGTTAGATAGGGATACCGATAGACTTGAGAGATACCGCATCTATTTACGACCAGCGAGCAGGAATTCGGTAGTTAGATAGGGATACCGATAGACTTGAGAGATACCGCATCTATTTACGACCAGCGAGCAG</textarea></label>
+  <label>Variants: [start, end) is removed, alt is inserted after it <textarea id="variants" rows="6">[
+  { "start": 10, "end": 10, "alt": "GGG" },
+  { "start": 30, "end": 33, "alt": "" },
+  { "start": 50, "end": 60, "alt": "CCCCCCCCCC" }
+]</textarea></label>
+  <label>Annotations <textarea id="annotations" rows="4">[
+  { "start": 0, "end": 30, "name": "before the deletion" },
+  { "start": 60, "end": 90, "name": "after the replacement", "direction": 1 }
+]</textarea></label>
+  <label>Highlights <textarea id="highlights" rows="4">[
+  { "start": 100, "end": 110 }
+]</textarea></label>
+</div>
+<div class="row">
+  <label>Viewer <select id="viewer"><option>linear</option><option>both</option><option>circular</option></select></label>
+  <label>Zoom <input id="zoom" type="range" min="0" max="100" value="60" /></label>
+  <label><input id="enzymes" type="checkbox" checked /> EcoRI</label>
+  <span>Selection (original coordinates): <span id="selection">drag over the sequence or click an element</span></span>
+</div>
+<div id="error"></div>
+<div id="root"></div>
+<script src="seqviz.min.js"></script>
+<script>
+  const field = id => document.getElementById(id);
+  let viewer;
+  const draw = () => {
+    try {
+      const options = {
+        annotations: JSON.parse(field("annotations").value),
+        enzymes: field("enzymes").checked ? ["EcoRI"] : [],
+        highlights: JSON.parse(field("highlights").value),
+        onSelection: s => (field("selection").textContent = JSON.stringify({ start: s.start, end: s.end, type: s.type })),
+        seq: field("seq").value.replace(/\s/g, ""),
+        style: { height: "100%", width: "100%" },
+        variants: JSON.parse(field("variants").value),
+        viewer: field("viewer").value,
+        zoom: { linear: Number(field("zoom").value) },
+      };
+      field("error").textContent = "";
+      viewer ? viewer.setState(options) : (viewer = window.seqviz.Viewer("root", options)).render();
+    } catch (e) {
+      field("error").textContent = e.message;
+    }
+  };
+  document.querySelectorAll("textarea, select, input").forEach(el => el.addEventListener("input", draw));
+  draw();
+</script>
+</html>
