@@ -37,7 +37,7 @@
 </div>
 <div id="error"></div>
 <div id="root"></div>
-<script src="seqviz.min.js?v=f2bdc61"></script>
+<script src="seqviz.min.js?v=32b789f"></script>
 <script>
   const field = id => document.getElementById(id);
   let viewer;
@@ -47,7 +47,7 @@
         annotations: JSON.parse(field("annotations").value),
         enzymes: field("enzymes").checked ? ["EcoRI"] : [],
         highlights: JSON.parse(field("highlights").value),
-        onSelection: s => (field("selection").textContent = JSON.stringify({ start: s.start, end: s.end, type: s.type })),
+        onSelection: s => (field("selection").textContent = JSON.stringify({ start: s.start, end: s.end, type: s.type, name: s.name })),
         seq: field("seq").value.replace(/\s/g, ""),
         style: { height: "100%", width: "100%" },
         variants: JSON.parse(field("variants").value),
